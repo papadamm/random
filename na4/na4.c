@@ -140,7 +140,6 @@ typedef struct {
 typedef struct {
     SHA256_CTX inner_ctx;
     SHA256_CTX outer_ctx;
-    int initialized;
 } HMAC_CTX;
 
 struct na4_context {
@@ -781,26 +780,16 @@ static void hmac_init(HMAC_CTX *ctx, uint8_t *secret, int len)
   /* wipe keys since context is kept in inner_ctx and outer_ctx */
   memset(k_ipad, 0, sizeof(k_ipad));
   memset(k_opad, 0, sizeof(k_opad));
-
-  ctx->initialized = 1;
 }
 
 static void hmac_update(HMAC_CTX *ctx, const uint8_t *buf, size_t len)
 {
-  if (!ctx->initialized) {
-    fprintf(stderr, "warning: hmac_update when init = 0\n");
-  }
-
   sha256_update(&ctx->inner_ctx, buf, len);
 }
 
 static void hmac_final(uint8_t digest[SHA256_DIGEST_SIZE], HMAC_CTX *ctx)
 {
   uint8_t inner_hash[32] = {};
-
-  if (!ctx->initialized) {
-    fprintf(stderr, "warning: hmac_final when init = 0\n");
-  }
 
   /* finalize inner hash based on data stream and envelope it */
   sha256_final(inner_hash, &ctx->inner_ctx);
