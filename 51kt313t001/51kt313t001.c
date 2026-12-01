@@ -265,7 +265,8 @@ static int open_probe_device(char *tty_device,
 
 static void character_io_getch_puts(int fd,
                                     uint8_t (*getch)(void *vp),
-                                    void *vp)
+                                    void *vp,
+                                    int skip_echoed_chars)
 {
   char buf[1];
   char getch_res;
@@ -276,16 +277,18 @@ static void character_io_getch_puts(int fd,
   empty_rx_data(fd);
 
   do {
-    status = read(fd, &buf[0], 1);
-    if (status == 1) {
-      if (tail_mode) {
-        if (buf[0] == '\n') {
-          fprintf(stdout, " "); /* space separator between ATCMD and result */
-          tail_mode++;
+    if (!skip_echoed_chars) {
+      status = read(fd, &buf[0], 1);
+      if (status == 1) {
+        if (tail_mode) {
+          if (buf[0] == '\n') {
+            fprintf(stdout, " "); /* space separator after ATCMD */ 
+            tail_mode++;
+          }
         }
-      }
-      if ((buf[0] != '\n') && (buf[0] != '\r')) {
-        fprintf(stdout, "%c", buf[0]);
+        if ((buf[0] != '\n') && (buf[0] != '\r')) {
+          fprintf(stdout, "%c", buf[0]);
+        }
       }
     }
 
@@ -293,7 +296,7 @@ static void character_io_getch_puts(int fd,
     case 0:
       getch_res = getch(vp);
       if (getch_res != '\0') {
-        status = write(fd, &getch_res, 1);
+        write(fd, &getch_res, 1);
       } else {
         tail_mode = 1;
       }
@@ -315,6 +318,9 @@ static void character_io_getch_puts(int fd,
         if (status == 1) {
           tail_idx++;
         }
+      }
+      if ((tail_idx == 2) && skip_echoed_chars) {
+        return; /* wait for echo only when in AT command mode */
       }
     }
   } while(1);
@@ -345,7 +351,7 @@ static void character_io_puts(int fd, char *str)
 
   p.str = str;
 
-  character_io_getch_puts(fd, getch_str, &p);
+  character_io_getch_puts(fd, getch_str, &p, 0);
 }
 
 typedef struct {
@@ -369,13 +375,13 @@ static uint8_t getch_fd(void *vp)
   return ret;
 }
 
-static void character_io_fd_stdin(int fd)
+static void character_io_fd_stdin(int fd, int modem_released)
 {
   getch_fd_param_t p = {};
 
   p.fd = STDIN_FILENO;
 
-  character_io_getch_puts(fd, getch_fd, &p);
+  character_io_getch_puts(fd, getch_fd, &p, modem_released);
 }
 
 int main(int argc, char **argv)
@@ -383,6 +389,7 @@ int main(int argc, char **argv)
   int bps = 0;
   int fd;
   int m;
+  int modem_released = 0;
 
   if (argc >= 2) {
     fd = open_probe_device(argv[1], AUTOPROBE_BPS_ALL, &bps);
@@ -395,10 +402,15 @@ int main(int argc, char **argv)
 #endif
     if (argc > 2) {
       for (m = 2; m < argc; m++) {
-	if (strcmp(argv[m], "-") == 0) {
-          character_io_fd_stdin(fd);
-	} else {
-          character_io_puts(fd, argv[m]);
+        if (strcmp(argv[m], "-") == 0) {
+          character_io_fd_stdin(fd, modem_released);
+        } else {
+          if (strcmp(argv[m], "-r") == 0) {
+            release_modem(fd);
+            modem_released = 1;
+          } else {
+            character_io_puts(fd, argv[m]);
+          }
 	}
       }
     } else {
