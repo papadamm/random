@@ -341,17 +341,28 @@ int main(int argc, char **argv)
       }
     } else {
       character_io_puts(fd, "ATI");
-      character_io_puts(fd, "ATS1?");
-      character_io_puts(fd, "ATS2?");
-      character_io_puts(fd, "ATS3?");
-      character_io_puts(fd, "ATS4?");
-      character_io_puts(fd, "ATS5?");
-      character_io_puts(fd, "ATS6?");
+      character_io_puts(fd, "ATS0?"); /* FORMAT */
+      character_io_puts(fd, "ATS1?"); /* SERIAL_SPEED */
+      character_io_puts(fd, "ATS2?"); /* AIR_SPEED */
+      character_io_puts(fd, "ATS3?"); /* NETID */
+      character_io_puts(fd, "ATS4?"); /* TXPOWER */
+      character_io_puts(fd, "ATS5?"); /* ECC */
+      character_io_puts(fd, "ATS6?"); /* MAVLINK */
+      character_io_puts(fd, "ATS7?"); /* OPPRESEND */
+      character_io_puts(fd, "ATS8?"); /* MIN_FREQ */
+      character_io_puts(fd, "ATS9?"); /* MAX_FREQ */
+      character_io_puts(fd, "ATS10?"); /* NUM_CHANNELS */
+      character_io_puts(fd, "ATS11?"); /* DUTY_CYCLE */
+      character_io_puts(fd, "ATS12?"); /* LBT_RSSI */
+      character_io_puts(fd, "ATS13?"); /* MANCHESTER */
+      character_io_puts(fd, "ATS14?"); /* RTSCTS */
+      character_io_puts(fd, "ATS15?"); /* MAX_WINDOW */
     }
     release_modem(fd);
     close(fd);
     exit(0);
   }
-  fprintf(stderr, "%s: usage %s tty-device [ATCMDs]\n", argv[0], argv[0]);
+  fprintf(stderr, "%s: usage %s tty-device [ATCMD0 [ATCMD1 [ATCMDN]]]\n",
+	  argv[0], argv[0]);
   exit(0);
 }
