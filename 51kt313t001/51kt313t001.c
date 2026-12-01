@@ -263,11 +263,13 @@ static int open_probe_device(char *tty_device,
   return -1;
 }
 
-static void character_io_puts(int fd, char *str)
+static void character_io_getch_puts(int fd,
+                                    uint8_t (*getch)(void *vp),
+                                    void *vp)
 {
   char buf[1];
+  char getch_res;
   int status;
-  int m = 0;
   int tail_mode = 0;
   int tail_idx = 0;
 
@@ -289,11 +291,9 @@ static void character_io_puts(int fd, char *str)
 
     switch (tail_mode) {
     case 0:
-      if (str[m] != '\0') {
-        status = write(fd, &str[m], 1);
-        if (status == 1) {
-          m++;
-        }
+      getch_res = getch(vp);
+      if (getch_res != '\0') {
+        status = write(fd, &getch_res, 1);
       } else {
         tail_mode = 1;
       }
@@ -320,6 +320,34 @@ static void character_io_puts(int fd, char *str)
   } while(1);
 }
 
+typedef struct {
+  char *str;
+  int idx;
+} getch_str_param_t;
+
+static uint8_t getch_str(void *vp)
+{
+  getch_str_param_t *gpt = vp;
+  uint8_t ret;
+
+  ret = gpt->str[gpt->idx];
+
+  if (ret != '\0') {
+    gpt->idx++;
+  }
+
+  return ret;
+}
+
+static void character_io_puts(int fd, char *str)
+{
+  getch_str_param_t p = {};
+
+  p.str = str;
+
+  character_io_getch_puts(fd, getch_str, &p);
+}
+
 int main(int argc, char **argv)
 {
   int bps = 0;
@@ -337,7 +365,7 @@ int main(int argc, char **argv)
 #endif
     if (argc > 2) {
       for (m = 2; m < argc; m++) {
-	character_io_puts(fd, argv[m]);
+        character_io_puts(fd, argv[m]);
       }
     } else {
       character_io_puts(fd, "ATI");
