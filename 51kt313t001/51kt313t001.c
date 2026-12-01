@@ -348,6 +348,36 @@ static void character_io_puts(int fd, char *str)
   character_io_getch_puts(fd, getch_str, &p);
 }
 
+typedef struct {
+  int fd;
+} getch_fd_param_t;
+
+static uint8_t getch_fd(void *vp)
+{
+  getch_fd_param_t *gpt = vp;
+  uint8_t ret;
+  char buf[1];
+  int status;
+
+  status = read(gpt->fd, &buf[0], 1);
+  if (status == 1) {
+    ret = buf[0];
+  } else {
+    ret = '\0';
+  }
+
+  return ret;
+}
+
+static void character_io_fd_stdin(int fd)
+{
+  getch_fd_param_t p = {};
+
+  p.fd = STDIN_FILENO;
+
+  character_io_getch_puts(fd, getch_fd, &p);
+}
+
 int main(int argc, char **argv)
 {
   int bps = 0;
@@ -365,7 +395,11 @@ int main(int argc, char **argv)
 #endif
     if (argc > 2) {
       for (m = 2; m < argc; m++) {
-        character_io_puts(fd, argv[m]);
+	if (strcmp(argv[m], "-") == 0) {
+          character_io_fd_stdin(fd);
+	} else {
+          character_io_puts(fd, argv[m]);
+	}
       }
     } else {
       character_io_puts(fd, "ATI");
