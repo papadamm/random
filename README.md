@@ -3,6 +3,7 @@
 - 1654 - 1/2 <-> 2/3 byte Base16 and Base54 tool
 - 1789 - 8 <-> 19 byte encoder/decoder tool
 - 51kt313t001 - Radio configuration utility
+- aes-radio-tool - Make use of na4 and 51kt313t001 to send encrypted data over the radio
 - aes-test-na4 - Build na4 code to validate AES256 implementation against FIPS 197 
 - dtmf-buzzer-ch32v003 - DTMF tone generator with Delta-Sigma software DAC in RISC-V assembly
 - na4 - Base77 tool with checksum and encryption support (CRC4, SHA256, AES-CTR)
