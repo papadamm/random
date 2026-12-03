@@ -8,17 +8,6 @@
 #include <termios.h>
 #include <unistd.h>
 
-#define AUTOPROBE_BPS_300    (1 << 0)
-#define AUTOPROBE_BPS_1200   (1 << 1)
-#define AUTOPROBE_BPS_2400   (1 << 2)
-#define AUTOPROBE_BPS_4800   (1 << 3)
-#define AUTOPROBE_BPS_9600   (1 << 4)
-#define AUTOPROBE_BPS_19200  (1 << 5)
-#define AUTOPROBE_BPS_38400  (1 << 6)
-#define AUTOPROBE_BPS_57600  (1 << 7)
-#define AUTOPROBE_BPS_115200 (1 << 8)
-#define AUTOPROBE_BPS_ALL    (0x1ff)
-
 #define DIV_BY_100(N) (N*41)/(1 << 12) // or "N / 100"
 
 static uint16_t bps[] = {
@@ -26,7 +15,7 @@ static uint16_t bps[] = {
   DIV_BY_100(115200), /* faster would be a logical choice */
   DIV_BY_100(38400), DIV_BY_100(19200), DIV_BY_100(9600), /* or slower */
   DIV_BY_100(4800), DIV_BY_100(2400), DIV_BY_100(1200),
-  DIV_BY_100(300), 0
+  DIV_BY_100(300), 0 /* terminated by zero */
 };
 
 static void empty_rx_data(int fd)
@@ -181,11 +170,36 @@ static int try_access_modem(int fd, int bps)
     return -1;
   }
 
-  if (bps) {
-    if (cfsetspeed(&t, bps) != 0) {
-      fprintf(stderr, "unable to use cfsetspeed()\n");
-      return -1;
-    }
+  switch (bps) {
+#ifdef B115200
+  case 115200: cfsetspeed(&t, B115200); break;
+#endif
+#ifdef B57600
+  case 57600: cfsetspeed(&t, B57600); break;
+#endif
+#ifdef B38400
+  case 38400: cfsetspeed(&t, B38400); break;
+#endif
+#ifdef B19200
+  case 19200: cfsetspeed(&t, B19200); break;
+#endif
+#ifdef B9600
+  case 9600: cfsetspeed(&t, B9600); break;
+#endif
+#ifdef B4800
+  case 4800: cfsetspeed(&t, B4800); break;
+#endif
+#ifdef B2400
+  case 2400: cfsetspeed(&t, B2400); break;
+#endif
+#ifdef B1200
+  case 1200: cfsetspeed(&t, B1200); break;
+#endif
+#ifdef B300
+  case 300: cfsetspeed(&t, B300); break;
+#endif
+  default:
+    fprintf(stderr, "unknown baud rate %d\n", bps);
   }
 
   t.c_cflag &= ~CSTOPB;
@@ -229,11 +243,9 @@ static int try_access_modem(int fd, int bps)
   return -1;
 }
 
-static int open_probe_device(char *tty_device,
-                             uint16_t autoprobe_bitmask,
-                             int *out_bps)
+static int open_probe_device(char *tty_device, int in_bps, int *out_bps)
 {
-  int curr_bps;
+  int curr_bps = -1;
   int fd;
   int m;
 
@@ -243,13 +255,16 @@ static int open_probe_device(char *tty_device,
     return -1;
   }
 
-  for (m = 0; bps[m]; m++) {
-    if (autoprobe_bitmask & (1 << m)) {
-      curr_bps = bps[m] * 100;
-      if (try_access_modem(fd, curr_bps) == 0) {
+  if (in_bps) {
+    if (try_access_modem(fd, in_bps) == 0) {
+      curr_bps = in_bps;
+    }
+  } else {
+    for (m = 0; bps[m]; m++) {
+      if (try_access_modem(fd, bps[m] * 100) == 0) {
+        curr_bps = bps[m] * 100;
         break;
       }
-      curr_bps = -1;
     }
   }
 
@@ -392,7 +407,7 @@ int main(int argc, char **argv)
   int modem_released = 0;
 
   if (argc >= 2) {
-    fd = open_probe_device(argv[1], AUTOPROBE_BPS_ALL, &bps);
+    fd = open_probe_device(argv[1], 0, &bps);
     if (fd == -1) {
       exit(1);
     }
