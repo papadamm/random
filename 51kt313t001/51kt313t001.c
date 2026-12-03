@@ -472,7 +472,7 @@ int main(int argc, char **argv)
     close(fd);
     exit(0);
   }
-  fprintf(stderr, "%s: usage %s tty-device [ATCMD0 [ATCMD1 [ATCMDN]]]\n",
-	  argv[0], argv[0]);
+  fprintf(stderr, "%s: usage %s tty-device [-r] [-f] [-] [ATCMD0 [ATCMDN]]\n",
+          argv[0], argv[0]);
   exit(0);
 }
