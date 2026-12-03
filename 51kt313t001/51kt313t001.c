@@ -127,7 +127,7 @@ static int enter_at_mode(int fd)
   return 0;
 }
 
-static int release_modem(int fd)
+static int exit_at_mode(int fd)
 {
   if (send_str(fd, "ATO\r") != 0) {
     return -1;
@@ -200,7 +200,7 @@ static int try_access_modem(int fd, int bps)
   if (enter_at_mode(fd) == 0) {
     return 0; /* success */
   }
-  release_modem(fd); /* exit AT Command mode */
+  exit_at_mode(fd);
   /* try again if needed */
   if (enter_at_mode(fd) == 0) {
     return 0; /* success */
@@ -239,7 +239,7 @@ static int open_probe_device(char *tty_device, int in_bps, int *out_bps)
     return fd;
   }
 
-  release_modem(fd);
+  exit_at_mode(fd);
   close(fd);
   return -1;
 }
@@ -401,7 +401,7 @@ int main(int argc, char **argv)
           character_io_fd_stdin(fd, modem_released);
         } else {
           if (strcmp(argv[m], "-r") == 0) {
-            release_modem(fd);
+            exit_at_mode(fd);
             modem_released = 1;
           } else {
             if (strcmp(argv[m], "-f") == 0) {
@@ -432,7 +432,7 @@ int main(int argc, char **argv)
       character_io_puts(fd, "ATS15?"); /* MAX_WINDOW */
     }
     if (!modem_released) {
-      release_modem(fd);
+      exit_at_mode(fd);
     }
     close(fd);
     exit(0);
