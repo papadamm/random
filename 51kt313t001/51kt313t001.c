@@ -185,7 +185,7 @@ static int try_access_modem(int fd, int bps)
   t.c_cflag &= ~CSIZE;
   t.c_cflag |= CS8 | CREAD;
   t.c_cflag |= CLOCAL;
-  /* TODO: CRTSCTS */
+  t.c_cflag |= CRTSCTS;
 
   t.c_iflag |= IGNBRK;
 
