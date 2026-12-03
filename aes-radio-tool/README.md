@@ -63,24 +63,26 @@ echo -ne "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz(),-.<>@
 
 ## 3. Send an Encrypted Command (`na4` -> `51kt313t001`)
 
-`na4` reads the raw secret (exact byte count passed on the command line) immediately followed by the plaintext payload from `stdin`, avoiding delimiters and keeping the secret out of `ps` and shell history. Pipe the resulting base77 ciphertext into `51kt313t001` (appending `\n` if `na4` does not emit one, so the receiver gets a clean end-of-frame delimiter):
+`na4` reads the raw secret (exact byte count passed on the command line) immediately followed by the plaintext payload from `stdin`, avoiding delimiters and keeping the secret out of `ps` and shell history. Pipe the resulting base77 ciphertext into `51kt313t001` currently without any end-of-frame delimiter):
 
 ```sh
-# Example: 16-byte secret ("my-shared-secret") followed immediately by payload ("OPEN_GATE")
-SECRET="my-shared-secret"
-(printf "%s%s" "\(SECRET" "OPEN_GATE" \vert{} ./na4 -l \){#SECRET}; echo) \
-  | ./51kt313t001 /dev/tty.usbserial-D30H6JW9 -r -
+# Example: Send a string taken from the na4 examples (the first 4 characters treated as password)
+echo -n "sex laxar i en laxask" | ./na4 -e -s 4 | ./51kt313t001 /dev/tty.usbserial-D30H6JW9 -r -
 ```
 
-*(Adjust `-l ${#SECRET}` / `-d` to match `na4`'s exact length/decode syntax.)*
-
-On a Unix test receiver, prepend the same secret bytes on `stdin` before piping incoming frames from `-f` into `na4`:
+On a Unix test receiver, start the receiver before transmitting the data, prepend the same secret bytes on `stdin` before piping incoming frames from `-f` into `na4`, simply copy paste the output from `51kt313t001`
 
 ```sh
-SECRET="my-shared-secret"
-{ printf "%s" "\$SECRET"; ./51kt313t001 /dev/tty.usbserial-RECEIVER ATI -r -f; } \
-  | ./na4 -d -l \${#SECRET}
+./51kt313t001 /dev/tty.usbserial-RECEIVER -r -f
 ```
+
+Look for `+++`, remove that and use Control-C on the rest of the data. Then feed the secret and data into `na4` for decoding and decrypting:
+
+```sh
+echo -n "password-and-copy-pasted-data" | ./na4 -d -e -s 4
+```
+
+This seems to work perfectly fine, however setting up the radio and getting the S-parameters right make take a bit of time.
 
 ---
 
