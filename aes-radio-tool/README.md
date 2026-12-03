@@ -55,7 +55,7 @@ Start the receiver on the remote machine/port (`ATI` enters AT mode, `-r` return
 On the transmitter, send the full 77-character `na4` alphabet (`0-9`, `A-Z`, `a-z`, and `(),-.<>@[]^_{}*`) to verify clean end-to-end delivery:
 
 ```sh
-echo -ne "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz(),-.<>@^_{}*\n" \
+echo -ne "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz(),-.<>@[]^_{}*\n" \
   | ./51kt313t001 /dev/tty.usbserial-D30H6JW9 -r -
 ```
 
