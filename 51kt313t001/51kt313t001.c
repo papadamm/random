@@ -402,6 +402,20 @@ static void character_io_fd_stdin(int fd, int modem_released)
   character_io_getch_puts(fd, getch_fd, &p, modem_released);
 }
 
+static void character_io_follow(int fd)
+{
+  char buf[1];
+  int status;
+
+  do {
+      status = read(fd, &buf[0], 1);
+      if (status == 1) {
+        fprintf(stdout, "%c", buf[0]);
+        fflush(stdout);
+      }
+  } while(1);
+}
+
 int main(int argc, char **argv)
 {
   int bps = 0;
@@ -427,7 +441,11 @@ int main(int argc, char **argv)
             release_modem(fd);
             modem_released = 1;
           } else {
-            character_io_puts(fd, argv[m]);
+            if (strcmp(argv[m], "-f") == 0) {
+              character_io_follow(fd);
+            } else {
+              character_io_puts(fd, argv[m]);
+	    }
           }
 	}
       }
