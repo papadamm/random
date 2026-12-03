@@ -198,6 +198,8 @@ static int try_access_modem(int fd, int bps)
   if (enter_at_mode(fd) == 0) {
     return 0; /* success */
   }
+  /* invalid response, guess that we might need to exit AT Command mode */
+  send_str(fd, "\r");
   exit_at_mode(fd);
   /* try again if needed */
   if (enter_at_mode(fd) == 0) {
