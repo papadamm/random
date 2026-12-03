@@ -127,11 +127,11 @@ static int recv_str(int fd, char *expected_str)
 
 static int release_modem(int fd)
 {
-  if (send_str(fd, "ATZ\n") != 0) {
+  if (send_str(fd, "ATO\r") != 0) {
     return -1;
   }
 
-  recv_str(fd, "ATZ");
+  recv_str(fd, "ATO");
   empty_rx_data(fd);
   return 0;
 }
@@ -211,7 +211,7 @@ static int try_access_modem(int fd, int bps)
     }
 
     /* invalid response, guess that we might need to exit AT Command mode */
-    send_str(fd, "\n");
+    send_str(fd, "\r");
     empty_rx_data(fd);
     release_modem(fd); /* exit AT Command mode */
 
