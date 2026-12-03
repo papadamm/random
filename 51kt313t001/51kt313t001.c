@@ -434,6 +434,7 @@ int main(int argc, char **argv)
     if (!modem_released) {
       exit_at_mode(fd);
     }
+    tcdrain(fd);
     close(fd);
     exit(0);
   }
