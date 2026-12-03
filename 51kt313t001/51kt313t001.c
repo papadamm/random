@@ -103,11 +103,24 @@ static int recv_str(int fd, char *expected_str)
   }
 
   modem_io(fd, (uint8_t *)&buf[0], sizeof(buf), 1, modem_io_read);
-  if (strcmp((char *)&buf[0], expected_str) != 0) {
+  if (strncmp((char *)&buf[0], expected_str, n) != 0) {
 #if 0    
     fprintf(stderr, "receive data mismatch '%s' vs '%s'\n",
 	    (char *)&buf[0], expected_str);
 #endif    
+    return -1;
+  }
+
+  return 0;
+}
+
+static int enter_at_mode(int fd)
+{
+  if (send_str(fd, "+++") != 0) {
+    return -1;
+  }
+
+  if (recv_str(fd, "OK") != 0) {
     return -1;
   }
 
@@ -125,45 +138,9 @@ static int release_modem(int fd)
   return 0;
 }
 
-static int modem_io_probe_echo(int fd, uint8_t *buf, int nbytes)
-{
-  empty_rx_data(fd);
-
-  if (send_str(fd, "+") != 0) {
-    return 0;
-  }
-
-  if (recv_str(fd, "+") != 0) {
-    return 0;
-  }
-
-  /* success */
-  buf[0] = 'Y';
-  return 1;
-}
-
-static int modem_io_probe(int fd, uint8_t *buf, int nbytes)
-{
-  empty_rx_data(fd);
-
-  if (send_str(fd, "+++") != 0) {
-    return 0;
-  }
-
-  if (recv_str(fd, "OK\r\n") != 0) {
-    return 0;
-  }
-
-  /* success */
-  buf[0] = 'Y';
-  return 1;
-}
-
 static int try_access_modem(int fd, int bps)
 {
   struct termios t = {};
-  uint8_t buf[1];
-  int m;
 
   if (tcgetattr(fd, &t) != 0) {
     fprintf(stderr, "unable to use tcgetattr()\n");
@@ -219,28 +196,14 @@ static int try_access_modem(int fd, int bps)
     return -1;
   }
 
-  for (m = 0; m < 3; m++) {
-    /* send +, see if we get the same char echoed back */
-    buf[0] = 'N';
-    modem_io_probe_echo(fd, &buf[0], 1);
-    if (buf[0] != 'Y') {
-      goto enter_mode; /* no response, try entering mode */
-    }
-
-    /* invalid response, guess that we might need to exit AT Command mode */
-    send_str(fd, "\r");
-    empty_rx_data(fd);
-    release_modem(fd); /* exit AT Command mode */
-
-  enter_mode:
-    /* again send +++, see if we get OK back */
-    buf[0] = 'N';
-    modem_io_probe(fd, &buf[0], 1);
-    if (buf[0] == 'Y') {
-      return 0; /* success, we have entered AT Command mode */
-    }
-
-    /* try again if needed */
+  /* assume the modem is in data mode by default, try to enter at mode */
+  if (enter_at_mode(fd) == 0) {
+    return 0; /* success */
+  }
+  release_modem(fd); /* exit AT Command mode */
+  /* try again if needed */
+  if (enter_at_mode(fd) == 0) {
+    return 0; /* success */
   }
 
   return -1;
