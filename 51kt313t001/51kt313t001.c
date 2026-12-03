@@ -8,14 +8,12 @@
 #include <termios.h>
 #include <unistd.h>
 
-#define DIV_BY_100(N) (N*41)/(1 << 12) // or "N / 100"
-
-static uint16_t bps[] = {
-  DIV_BY_100(57600), /* default setting */
-  DIV_BY_100(115200), /* faster would be a logical choice */
-  DIV_BY_100(38400), DIV_BY_100(19200), DIV_BY_100(9600), /* or slower */
-  DIV_BY_100(4800), DIV_BY_100(2400), DIV_BY_100(1200),
-  DIV_BY_100(300), 0 /* terminated by zero */
+static uint32_t bps[] = {
+  57600, /* default setting */
+  115200, /* faster would be a logical choice */
+  38400, 19200, 9600, /* or slower */
+  4800, 2400, 1200,
+  300, 0 /* terminated by zero */
 };
 
 static void empty_rx_data(int fd)
@@ -227,8 +225,8 @@ static int open_probe_device(char *tty_device, int in_bps, int *out_bps)
     }
   } else {
     for (m = 0; bps[m]; m++) {
-      if (try_access_modem(fd, bps[m] * 100) == 0) {
-        curr_bps = bps[m] * 100;
+      if (try_access_modem(fd, bps[m]) == 0) {
+        curr_bps = bps[m];
         break;
       }
     }
