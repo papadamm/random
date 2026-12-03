@@ -435,6 +435,7 @@ int main(int argc, char **argv)
       exit_at_mode(fd);
     }
     tcdrain(fd);
+    recv_str(fd, ""); /* rely on the 1 second delay implementation */
     close(fd);
     exit(0);
   }
