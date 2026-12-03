@@ -468,7 +468,9 @@ int main(int argc, char **argv)
       character_io_puts(fd, "ATS14?"); /* RTSCTS */
       character_io_puts(fd, "ATS15?"); /* MAX_WINDOW */
     }
-    release_modem(fd);
+    if (!modem_released) {
+      release_modem(fd);
+    }
     close(fd);
     exit(0);
   }
