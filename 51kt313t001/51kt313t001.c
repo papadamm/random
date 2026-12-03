@@ -170,6 +170,8 @@ static int try_access_modem(int fd, int bps)
     return -1;
   }
 
+  cfmakeraw(&t);
+
   switch (bps) {
 #ifdef B115200
   case 115200: cfsetspeed(&t, B115200); break;
@@ -205,11 +207,12 @@ static int try_access_modem(int fd, int bps)
   t.c_cflag &= ~CSTOPB;
   t.c_cflag &= ~PARENB;
   t.c_cflag &= ~PARODD;
-  t.c_cflag &= ~HUPCL;
   t.c_cflag &= ~CSIZE;
   t.c_cflag |= CS8 | CREAD;
   t.c_cflag |= CLOCAL;
-  /* TODO: IGNBRK, CRTSCTS */
+  /* TODO: CRTSCTS */
+
+  t.c_iflag |= IGNBRK;
 
   if (tcsetattr(fd, TCSANOW, &t) != 0) {
     fprintf(stderr, "unable to use tcsetattr()\n");
