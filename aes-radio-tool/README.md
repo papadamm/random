@@ -82,7 +82,16 @@ Look for `+++`, remove that and use Control-C on the rest of the data. Then feed
 echo -n "password-and-copy-pasted-data" | ./na4 -d -e -s 4
 ```
 
-This seems to work perfectly fine, however setting up the radio and getting the S-parameters right make take a bit of time.
+The above decoding of encrypted data seems to work perfectly fine, however setting up the radio and getting the S-parameters right make take a bit of time. As shown below the exit value of `na4` may be used to determine if decode was successful or not.
+
+```sh
+% echo -n "Y[H21Ub{m[JX5pMtLMR)@2WutiApsn_20a1XQgVp^D0Tt@.tip@p,G00fAacSnRC]D1F{KE_o6>d4n4Hku^eAr6Y" | ./na4 -d -e -s 1
+error: secret mismatch
+% echo $?
+1
+```
+
+With encryption (and signature) enabled, when `na4` successfully decodes encrypted data we can simply assume all the data was transferred over the radio link as expected as well as the secret is matching.
 
 ---
 
