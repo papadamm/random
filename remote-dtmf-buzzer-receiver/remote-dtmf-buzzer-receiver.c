@@ -208,6 +208,9 @@ int main(void)
 
 #if 0 // plain text
     /* nothing special to setup */
+    /* this is the most simple case of utilizing na4 */
+    /* only tested with 5 characters per second rate but seems to work well */
+    /* the reason for reducing rate is to compensate for lack of RX FIFO */
 #endif
 
 #if 0 // signature only, encryption disabled
@@ -216,6 +219,11 @@ int main(void)
     init_secret(&ctx);
     process_secret(&ctx, (uint8_t *)0x1ffff7e8, 0x0c); /* ESIG */
     finish_secret_plaintext(&ctx, 0x0c);
+
+    /* this also works well, the decoder is using SHA256 for signature */
+    /* the encoder needs to use ESIG data to create the signature with -s */
+    /* also tested with 5 characters per second rate but seems to work well */
+    /* the signature by itself is useful to authenticate, so pretty cool */
 #endif
 
 #if 0 // encryption and signature enabled
@@ -225,7 +233,13 @@ int main(void)
     init_secret(&ctx);
     process_secret(&ctx, (uint8_t *)0x1ffff7e8, 0x0c); /* ESIG */
     finish_secret_decrypt(&ctx, 0x0c);
-    finish_secret_plaintext(&ctx, 0x0c);
+
+    /* with encryption enabled the decoding comes to a halt rather quickly */
+    /* of course expected from a RV32EC (without hardware multiply / divide) */
+    /* when decoding on CH32V003 the first plaintext frames decode as usual */
+    /* however slows down quickly when starting to decode the encrypted data */
+    /* decoding one frame of encrypted data seems to take quite some time, */
+    /* the stop watch says 1 minute 51 seconds is needed for decode_frame() */
 #endif
 
     /* the return value must be zero or positive for signature match */
