@@ -1,3 +1,4 @@
+#ifdef CH32V003F4P6_R0_1V1 /* hook up buzzer to PD0 */
   .text
   .global dtmf_buzzer
   .type dtmf_buzzer, %function
@@ -415,3 +416,4 @@ sine:
 .byte -6
 .byte -3
 .byte 0
+#endif /* CH32V003F4P6_R0_1V1 */

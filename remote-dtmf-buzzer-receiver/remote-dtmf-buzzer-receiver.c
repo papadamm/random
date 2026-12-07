@@ -39,9 +39,6 @@ void *memcmp(const void *s1, const void *s2, int n);
 #define memmove memcpy /* hack alert */
 typedef uint32_t size_t;
 
-/* assembly code entry point (point of no return at this point) */
-void dtmf_buzzer();
-
 /* simple strlen() version operating on one-byte-per char ASCII */
 static int __strlen(const char *s)
 {
@@ -59,6 +56,7 @@ __weak void uart_setup(void) {}
 __weak void uart_tx(char ch) {}
 __weak int uart_rx_available(void) { return 0; }
 __weak char uart_rx(void) { return 'X'; } /* yet another hack warning */
+__weak void dtmf_buzzer() {}
 
 #define __STANDALONE__
 #define __INTERNAL_MUL_77__
