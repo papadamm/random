@@ -7,19 +7,23 @@
 /* Makes use of the following software components [known working revision]:  */
 /* - na4 (https://github.com/papadamm/random/) [commit b4a7b45] (legacy AES) */
 /* - na4 (https://github.com/papadamm/random/) [commit 2bcd803]              */
-
 /*                                                                           */
 /* To test, compile and run this program and compare output with FIPS 197    */
 
+#ifndef __STANDALONE__
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+#define REALLY_NOT_STANDALONE
+#endif
 
 #define ARRAY_SIZE(n) sizeof(n) / sizeof(n[0])
 
+#ifndef __STANDALONE__
 #define __STANDALONE__
 #define __INTERNAL_DIV_REM_77__
 #define __INTERNAL_MUL_77__
+#endif
 #include "../na4/na4.c"
 
 /* yes, the following functions are unused, silence the compiler */
@@ -51,7 +55,7 @@ static void print_i_words(int i, const uint8_t *data, int length)
   }
 }
 
-int main(void)
+static int aes_test_na4(void)
 {
   // AES S-Box Constants
   // FIPS 197 (November 26, 2001)
@@ -139,3 +143,10 @@ int main(void)
   
   return 0;
 }
+
+#ifdef REALLY_NOT_STANDALONE
+int main(void)
+{
+  return aes_test_na4();
+}
+#endif
