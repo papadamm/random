@@ -97,7 +97,9 @@
 #include <stdint.h>
 #endif
 
+#ifndef KDF_ITERATIONS
 #define KDF_ITERATIONS 100000
+#endif
 
 #define MAX(x,y) ((x) > (y) ? (x) : (y))
 #define MIN(x,y) ((x) < (y) ? (x) : (y))
