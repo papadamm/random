@@ -243,12 +243,12 @@ int main(void)
     process_secret(&ctx, (uint8_t *)0x1ffff7e8, 0x0c); /* ESIG */
     finish_secret_decrypt(&ctx, 0x0c);
 
-    /* with encryption enabled the decoding comes to a halt rather quickly */
-    /* of course expected from a RV32EC (without hardware multiply / divide) */
-    /* when decoding on CH32V003 the first plaintext frames decode as usual */
-    /* however slows down quickly when starting to decode the encrypted data */
-    /* decoding one frame of encrypted data seems to take quite some time, */
-    /* the stop watch says 1 minute 51 seconds is needed for decode_frame() */
+    /* encryption and signature is actually working well as long as     */
+    /* the following parameters are adjusted to match the target specs: */
+    /* X) KDF_INTERATIONS and Y) characters per second for UART data    */
+    /* values of zero and one have been tested successfully on CH32V003 */
+    /* these could be improved by optimized SHA256 / AES256 code        */
+    /* also throughput could be improved by adding UART DMA support     */
 #endif
 
     /* the return value must be zero or positive for signature match */
