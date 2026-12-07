@@ -62,6 +62,7 @@ __weak char uart_rx(void) { return 'X'; } /* yet another hack warning */
 
 #define __STANDALONE__
 #define __INTERNAL_MUL_77__
+#define __INTERNAL_AES256_ENCRYPT_BLOCK__
 #define NULL (void *)0
 
 static void div_rem_77(uint16_t dividend,
