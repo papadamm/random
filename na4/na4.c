@@ -1569,7 +1569,9 @@ static void aes256_encrypt_block(const AES_CTX *ctx,
   out[14] = aes_sbox[state[6]]  ^ rk[14];
   out[15] = aes_sbox[state[11]] ^ rk[15];
 }
-
+#else
+static void aes256_encrypt_block(const AES_CTX *ctx,
+                                 const uint8_t in[16], uint8_t out[16]);
 #endif /* __INTERNAL_AES256_ENCRYPT_BLOCK__ */
 
 static void __aes_ctr_process_frame(uint8_t *data, size_t len,
