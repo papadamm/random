@@ -23,6 +23,7 @@
 #define __STANDALONE__
 #define __INTERNAL_DIV_REM_77__
 #define __INTERNAL_MUL_77__
+#define __INTERNAL_AES256_ENCRYPT_BLOCK__
 #endif
 #include "../na4/na4.c"
 

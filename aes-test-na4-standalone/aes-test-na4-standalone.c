@@ -28,6 +28,7 @@ typedef uint32_t size_t;
 
 #define __STANDALONE__
 #define __INTERNAL_MUL_77__
+#define __INTERNAL_AES256_ENCRYPT_BLOCK__
 #define NULL (void *)0
 
 static void div_rem_77(uint16_t dividend,

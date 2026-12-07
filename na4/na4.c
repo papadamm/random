@@ -90,6 +90,7 @@
 #ifndef __STANDALONE__
 #define __INTERNAL_DIV_REM_77__
 #define __INTERNAL_MUL_77__
+#define __INTERNAL_AES256_ENCRYPT_BLOCK__
 #define __INTERNAL_LEGACY_AES__
 #include <stdio.h>
 #include <string.h>
@@ -1491,6 +1492,8 @@ static void aes256_set_key(AES_CTX *ctx, const uint8_t key[32])
   }
 }
 
+#ifdef __INTERNAL_AES256_ENCRYPT_BLOCK__
+
 /* Encrypts one 16-byte block from `in` to `out` */
 /* This implementation is known to generate output matching FIPS 197 */
 /* See the "aes-test-na4" code in the github random repo for details */
@@ -1566,6 +1569,8 @@ static void aes256_encrypt_block(const AES_CTX *ctx,
   out[14] = aes_sbox[state[6]]  ^ rk[14];
   out[15] = aes_sbox[state[11]] ^ rk[15];
 }
+
+#endif /* __INTERNAL_AES256_ENCRYPT_BLOCK__ */
 
 static void __aes_ctr_process_frame(uint8_t *data, size_t len,
                                     CTR_CTX *ctr, const AES_CTX *aes_ctx,
