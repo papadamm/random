@@ -229,8 +229,12 @@ int main(void)
 
     /* this also works well, the decoder is using SHA256 for signature */
     /* the encoder needs to use ESIG data to create the signature with -s */
-    /* also tested with 5 characters per second rate but seems to work well */
     /* the signature by itself is useful to authenticate, so pretty cool */
+    /* test for instance by executing the following:                     */
+    /* % ( ( ( ( echo 0011223344556677aabbccdd | xxd -r -p -u -c 0 ) \   */
+    /* ; echo -n DTMF ) | ./na4 -s 12 ) ; echo ) | \                     */
+    /* dd bs=1 speed=20 of=/dev/ttyUSB0                                  */
+    /* tested with 20 characters per second rate as in the example above */
 #endif
 
 #if 0 // encryption and signature enabled
