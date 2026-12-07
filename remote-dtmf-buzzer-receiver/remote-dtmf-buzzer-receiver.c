@@ -67,16 +67,22 @@ __weak char uart_rx(void) { return 'X'; } /* yet another hack warning */
 static void div_rem_77(uint16_t dividend,
                        uint16_t *quotient, uint16_t *remainder)
 {
-  uint16_t res;
   uint16_t left = dividend;
   uint16_t divisor = 77;
-  
-  res = 0;
-  while (left >= divisor) {
-    res++;
-    left -= divisor;
-  }
-  
+  int n = sizeof(dividend) * 8;
+  uint32_t v = divisor << n;
+  uint16_t res = 0;
+
+  do {
+    while (v > left) {
+      v >>= 1;
+      n--;
+    }
+
+    res += 1 << n;
+    left -= v;
+  } while (n > 0);
+
   *quotient = res;
   *remainder = left;
 }
@@ -207,10 +213,10 @@ int main(void)
     ctx.warn = warn_na4;
 
 #if 0 // plain text
-    /* nothing special to setup */
-    /* this is the most simple case of utilizing na4 */
-    /* only tested with 5 characters per second rate but seems to work well */
-    /* the reason for reducing rate is to compensate for lack of RX FIFO */
+    /* plain text is the default mode for na4 */
+    /* test by sending DTMF to the target using for instance: */
+    /* % ( echo -n DTMF | ./na4 ) ; echo ) | dd bs=1 of=/dev/ttyUSB0 */
+    /* 9600 bps wire speed works with semi optimized constant 77 divide  */
 #endif
 
 #if 0 // signature only, encryption disabled
