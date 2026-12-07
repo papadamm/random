@@ -5,7 +5,10 @@ CROSS_COMPILE := $(shell $(HL) get-cross-compile)
 CFLAGS := $(shell $(HL) get-cflags) $(shell $(HL) get-extra-flags) -Os
 ASMFLAGS := $(shell $(HL) get-asmflags)
 LDFLAGS := $(shell $(HL) get-ldflags)
-OBJ := aes-test-na4-standalone.o uart-ch32v003f4p6-r0-1v1.o printf.o
+OBJ := aes-test-na4-standalone.o \
+ uart-ch32v003f4p6-r0-1v1.o \
+ printf.o \
+ aes256-riscv.o
 
 %.o: %.S
 	$(CROSS_COMPILE)gcc $(CFLAGS) -E $< | $(CROSS_COMPILE)as $(ASMFLAGS) - -o $@
