@@ -52,6 +52,8 @@ static int __read_char(uint8_t *buf)
 //#define __BUILD_DECODER_16__
 //#define __BUILD_ENCODER_54__
 #define __BUILD_DECODER_54__
+#define __INTERNAL_DIV_REM_54__
+#define __INTERNAL_MUL_54__
 #define NULL (void *)0
 static void err(const char *err_msg) { /* no error reporting */ }
 int read_bin(uint8_t *buf) { return __read_char(buf); }
