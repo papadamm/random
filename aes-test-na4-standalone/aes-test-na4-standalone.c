@@ -20,12 +20,7 @@
 /*                                                                           */
 
 #include <stdint.h>
-void *memset(void *b, int c, int len);
-void *memcpy(void *dst, const void *src, int n);
-int memcmp(const void *s1, const void *s2, int n);
-#define memmove memcpy /* hack alert */
 typedef uint32_t size_t;
-
 #define NULL (void *)0
 #define __STANDALONE__
 #define __INTERNAL_MUL_77__
