@@ -17,9 +17,6 @@
 /* To test, connect via a terminal program to the serial port using 9600n81. */
 
 #include <stdint.h>
-void *memset(void *b, int c, int len);
-void *memcpy(void *dst, void *src, int n);
-#define memmove memcpy /* hack warning */
 
 #define __weak __attribute__((__weak__))
 __weak void uart_setup(void) {}
