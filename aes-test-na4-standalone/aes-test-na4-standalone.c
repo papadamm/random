@@ -5,7 +5,7 @@
 /* Copyright (C) 2026 Magnus Damm                                            */
 /*                                                                           */
 /* Requires the following software components [known working revision]:      */
-/* - Hayley (https://github.com/papadamm/hayley) [commit 5a9d690]            */
+/* - Hayley (https://github.com/papadamm/hayley) [commit 50ff636]            */
 /* - aes-test-na4 (https://github.com/papadamm/random/) [commit 4f5d44a]     */
 /* Makes use of the UART example code from Hayley                            */
 /* Printf broken out of RTT example code from Hayley                         */
@@ -13,6 +13,8 @@
 /* List of target platforms and their known working toolchains:              */
 /* - ch32v003f4p6-r0-1v1 (UART @ PD5, PD6)                                   */
 /*   riscv-none-elf-gcc (GCC 12.2.0 and Binutils 2.38)                       */
+/* - pixhawk 6c stm32h7 (TELEM2 UART5 @ PC12, PD2)                           */
+/*   gcc-arm-none-eabi-6-2017-q2-update (GCC 6.3.1 and Binutils 2.28.0)      */
 /*                                                                           */
 /* To clean and build:                                                       */
 /* % make HL=~/git/hayley/local-ch32v003.sh clean                            */
